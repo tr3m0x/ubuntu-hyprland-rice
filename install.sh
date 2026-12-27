@@ -10,7 +10,7 @@ set -euo pipefail
 
 PACKAGES=(hyprland waybar mako-notifier rofi hyprlock hypridle swaybg grim slurp swappy wl-clipboard
     xdg-desktop-portal-hyprland hyprland-qtutils xwayland x11-xserver-utils dex jq libnotify-bin
-    alacritty tmux starship btop playerctl wireplumber pavucontrol blueman network-manager-gnome
+    alacritty tmux starship btop fastfetch playerctl wireplumber pavucontrol blueman network-manager-gnome
     lxpolkit thunar qt6ct papirus-icon-theme bibata-cursor-theme fonts-inter)
 GTK_VERSION=v6.5
 GTK_SHA256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c

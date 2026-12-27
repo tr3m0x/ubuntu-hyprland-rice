@@ -16,7 +16,7 @@ in its Vantablack theme.
 | Menus | Rofi | `config/rofi/omarchy.rasi` |
 | Lock, idle | hyprlock, hypridle | `config/hypr/` |
 | Screenshots | grim, slurp, swappy | `config/hypr/scripts/screenshot` |
-| Terminal | Alacritty, tmux, Starship | `config/{alacritty,tmux,starship,zsh}/` |
+| Terminal | Alacritty, tmux, Starship, fastfetch | `config/{alacritty,tmux,starship,zsh,fastfetch}/` |
 | Apps | adw-gtk3, qt6ct, Papirus, Bibata | `config/{gtk-3.0,gtk-4.0,qt6ct}/` |
 
 `config/waybar/omarchy/` and `config/mako/core.ini` are Omarchy's own files. Local
