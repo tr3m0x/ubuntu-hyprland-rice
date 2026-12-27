@@ -1,0 +1,18 @@
+#!/bin/bash
+# screenshot area   select, then draw on it, copy or save (Esc cancels)
+# screenshot full   all screens, to the clipboard and ~/Pictures/Screenshots
+dir=$HOME/Pictures/Screenshots
+mkdir -p "$dir"
+case $1 in
+    area)
+        # clicking a window selects it
+        spot=$(hyprctl -j clients | jq -r --argjson on "$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]')" \
+            '.[] | select(.workspace.id as $w | $on | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' |
+            slurp -b 00000080 -c 8d8d8dff -s 8d8d8d1a -w 2) || exit 0
+        grim -g "$spot" - | swappy -f - ;;
+    full)
+        file=$dir/$(date +%F_%H-%M-%S).png
+        grim "$file" && wl-copy --type image/png < "$file"
+        notify-send -a Screenshot -i "$file" "Screenshot saved" "${file##*/}" ;;
+    *) echo "usage: screenshot area|full" >&2; exit 2 ;;
+esac

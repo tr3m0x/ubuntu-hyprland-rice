@@ -1,0 +1,34 @@
+#!/bin/bash
+# Runs once when Hyprland starts.
+here=$HOME/.config/hypr/scripts
+command -v google-chrome >/dev/null && hyprctl keyword env BROWSER,google-chrome >/dev/null
+
+# Portals (file pickers, dark mode, screen sharing) outlive a logout and would
+# still talk to the old display, which holds up the bar for a minute.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME
+systemctl --user stop xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland 2>/dev/null
+systemctl --user reset-failed 'xdg-desktop-portal*' 2>/dev/null
+
+# these outlive a logout: stop copies left by the last session
+pkill -u "$(id -u)" -f '/battery-warn$'
+pkill -u "$(id -u)" -f '^systemd-inhibit --what=handle-power-key '
+
+"$here/wallpaper" --restore &
+"$here/bar" &
+mako &
+hypridle &
+# Clipboard history (Super+C)
+wl-paste --type text --watch "$here/clipboard" store &
+# The power button opens the power menu instead of switching off.
+systemd-inhibit --what=handle-power-key --who=hyprland --why="power menu" sleep infinity &
+"$here/battery-warn" &
+xrdb -merge "$HOME/.Xresources"
+# X11 apps treat the laptop screen as the main one
+xrandr --output "$(xrandr | awk '/^eDP[^ ]* connected/ {print $1; exit}')" --primary 2>/dev/null
+
+# Login programs (Bluetooth, password prompts, Netskope...).
+# Not flameshot or pasystray: grim and the bar do that. nm-applet needs a flag for this tray.
+dex --dry-run --autostart --environment Hyprland | sed -n 's/^Executing command: //p' |
+    grep -vE '^(flameshot|pasystray|nm-applet)( |$)' |
+    while read -r cmd; do setsid sh -c "exec $cmd" >/dev/null 2>&1 & done
+nm-applet --indicator &

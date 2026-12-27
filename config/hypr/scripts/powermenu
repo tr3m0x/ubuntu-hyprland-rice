@@ -1,0 +1,11 @@
+#!/bin/sh
+# Omarchy's System menu. Type or use the arrows, Escape closes it.
+choice=$(printf '%s\n' "  Lock" "󰒲  Suspend" "󰍃  Logout" "󰜉  Restart" "󰐥  Shutdown" |
+    rofi -dmenu -i -no-show-icons -p System -theme-str 'window { width: 295px; } entry { placeholder: "System…"; } listview { lines: 5; }')
+case $choice in
+    *Lock) loginctl lock-session ;;
+    *Suspend) systemctl suspend ;;
+    *Logout) hyprctl dispatch exit ;;
+    *Restart) systemctl reboot ;;
+    *Shutdown) systemctl poweroff ;;
+esac

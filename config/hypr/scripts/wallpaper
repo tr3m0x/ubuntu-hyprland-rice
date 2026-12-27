@@ -1,0 +1,38 @@
+#!/bin/bash
+# wallpaper                pick one from ~/Pictures
+# wallpaper IMAGE          use it on every screen
+# wallpaper LEFT RIGHT     a different one per screen
+# wallpaper --restore      show the saved one again (at login, new screen)
+state=~/.config/hypr/wallpaper
+if [ "$1" = --restore ]; then
+    [ -s "$state" ] || exit 0 # none chosen yet: plain black
+    mapfile -t img < "$state"
+elif [ $# -gt 0 ]; then
+    img=()
+    for f in "$@"; do img+=("$(realpath -- "$f")"); done
+else
+    mapfile -t all < <(find -L ~/Pictures -path ~/Pictures/Screenshots -prune -o -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print | sort)
+    [ ${#all[@]} -gt 0 ] || { notify-send "Wallpaper" "No images in ~/Pictures"; exit 1; }
+    i=$(for f in "${all[@]}"; do printf '%s\0icon\x1f%s\n' "${f#"$HOME/Pictures/"}" "$f"; done |
+        rofi -dmenu -i -p Wallpaper -format i -show-icons \
+             -theme-str 'element-icon { size: 72px; } listview { lines: 5; }') || exit 0
+    [ "$i" -ge 0 ] 2>/dev/null || exit 0
+    img=("${all[$i]}")
+fi
+show() {
+    # left to right; "*" also covers screens plugged in later
+    local args=(-c 000000 -o '*' -m fill -i "${img[0]}") i=0 name old
+    [ -r "${img[0]}" ] || return 1
+    while read -r name; do
+        [ -z "${img[$i]}" ] || args+=(-o "$name" -m fill -i "${img[$i]}")
+        i=$((i + 1))
+    done < <(hyprctl -j monitors | jq -r 'sort_by(.x)[].name')
+    old=$(pgrep -xu "$(id -u)" swaybg)
+    setsid swaybg "${args[@]}" >/dev/null 2>&1 &
+    sleep .6 # the new one is up before the old one goes: no flash
+    # shellcheck disable=SC2086
+    [ -z "$old" ] || kill $old
+}
+show || { notify-send "Wallpaper" "Could not open that image"; exit 1; }
+[ "$1" = --restore ] || { printf '%s\n' "${img[@]}" > "$state"; }

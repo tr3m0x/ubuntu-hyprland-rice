@@ -1,0 +1,12 @@
+#!/bin/sh
+# brightness up|down: 5% steps, never below 5%. logind allows this without root.
+d=$(ls -d /sys/class/backlight/* | head -n1)
+max=$(cat "$d/max_brightness"); now=$(cat "$d/brightness"); step=$((max / 20))
+case $1 in up) new=$((now + step)) ;; down) new=$((now - step)) ;; *) new=$now ;; esac
+[ $new -lt $step ] && new=$step
+[ $new -gt "$max" ] && new=$max
+busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+    org.freedesktop.login1.Session SetBrightness ssu backlight "$(basename "$d")" $new
+pct=$((new * 100 / max))
+notify-send -a osd -h string:x-canonical-private-synchronous:osd -h int:transient:1 -t 1200 -i display-brightness \
+    -h "int:value:$pct" "Brightness $pct%"

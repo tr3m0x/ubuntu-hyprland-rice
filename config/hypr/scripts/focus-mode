@@ -1,0 +1,4 @@
+#!/bin/sh
+# Jump between the floating and the tiled windows.
+if [ "$(hyprctl -j activewindow | jq .floating)" = true ]; then to=tiled; else to=floating; fi
+hyprctl dispatch focuswindow $to >/dev/null

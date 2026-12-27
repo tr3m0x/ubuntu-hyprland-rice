@@ -1,0 +1,28 @@
+#!/bin/bash
+# Tabs for the workspace in use.
+#   tabs on    every tiled window becomes a tab
+#   tabs off   back to tiles; if there are no tabs, flip the split
+active=$(hyprctl -j activewindow)
+me=$(jq -r '.address // empty' <<<"$active")
+grouped=$(jq '.grouped // [] | length' <<<"$active")
+
+if [ "$1" = off ]; then
+    if [ "$grouped" -gt 0 ]; then hyprctl dispatch togglegroup; else hyprctl dispatch layoutmsg togglesplit; fi >/dev/null
+    exit
+fi
+[ -n "$me" ] && [ "$(jq .floating <<<"$active")" = false ] || exit 0
+[ "$grouped" -gt 0 ] || hyprctl dispatch togglegroup >/dev/null
+
+loose() {
+    hyprctl -j clients | jq -r --argjson ws "$(jq .workspace.id <<<"$active")" \
+        '.[] | select(.workspace.id == $ws and (.floating | not) and (.grouped | length) == 0) | .address'
+}
+# Each pass takes in the windows that touch the group, which then grows.
+before=
+while now=$(loose) && [ -n "$now" ] && [ "$now" != "$before" ]; do
+    before=$now
+    for w in $now; do
+        hyprctl --batch "dispatch focuswindow address:$w ; dispatch moveintogroup l ; dispatch moveintogroup r ; dispatch moveintogroup u ; dispatch moveintogroup d" >/dev/null
+    done
+done
+hyprctl dispatch focuswindow "address:$me" >/dev/null

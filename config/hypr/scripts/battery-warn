@@ -1,0 +1,13 @@
+#!/bin/sh
+# Warn once at 15% and once at 5% while on battery.
+b=$(echo /sys/class/power_supply/BAT*)
+[ -r "$b/capacity" ] || exit 0
+last=100
+while :; do
+    c=$(cat "$b/capacity")
+    if [ "$(cat "$b/status")" != Discharging ]; then last=100
+    elif [ "$c" -le 5 ] && [ $last -gt 5 ]; then last=5; notify-send -u critical "Battery at $c%" "Plug in now"
+    elif [ "$c" -le 15 ] && [ $last -gt 15 ]; then last=15; notify-send -u critical "Battery at $c%"
+    fi
+    sleep 60
+done

@@ -1,0 +1,16 @@
+# Omarchy's notifications (core.ini, unmodified) in its Vantablack colours.
+include=~/.config/mako/core.ini
+
+text-color=#ffffff
+border-color=#8d8d8d
+background-color=#000000
+progress-color=over #333333
+icon-path=/usr/share/icons/Papirus-Dark
+
+# volume and brightness: replaced in place, never kept in the history
+[app-name=osd]
+history=0
+group-by=app-name
+
+[mode=do-not-disturb app-name=osd]
+invisible=false

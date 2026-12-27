@@ -1,0 +1,6 @@
+# Settings for one machine. install.sh never overwrites ~/.config/hypr/conf.d/.
+# Names: hyprctl monitors. Format: name, mode, position, scale.
+monitor = HDMI-A-2, 1920x1080@60, 0x0, 1
+monitor = eDP-1, 1920x1080@60, 1920x0, 1
+workspace = 1, monitor:HDMI-A-2, default:true
+workspace = 2, monitor:eDP-1, default:true

@@ -1,0 +1,69 @@
+#!/usr/bin/python3
+"""Text clipboard history.
+
+clipboard store    remember the text on stdin (called by wl-paste)
+clipboard pick     choose an old entry and copy it again
+clipboard clear    forget everything
+
+The history lives in $XDG_RUNTIME_DIR: in memory, readable only by you, gone at
+logout. Entries that password managers mark as secret are never stored.
+"""
+import json
+import os
+import subprocess
+import sys
+
+DIR = os.environ.get("XDG_RUNTIME_DIR") or sys.exit("XDG_RUNTIME_DIR is not set")
+STORE = os.path.join(DIR, "clipboard-history.json")
+KEEP = 60
+MAX_CHARS = 100_000
+
+
+def load():
+    try:
+        with open(STORE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def save(items):
+    tmp = STORE + ".tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(items, f)
+    os.replace(tmp, STORE)
+
+
+def add(text):
+    if text and text.strip() and len(text) <= MAX_CHARS:
+        save([text] + [t for t in load() if t != text][:KEEP - 1])
+
+
+def store():
+    if os.environ.get("CLIPBOARD_STATE", "data") == "data":  # not "sensitive"
+        add(sys.stdin.buffer.read().decode("utf-8", "replace"))
+
+
+def pick():
+    items = load()
+    if not items:
+        subprocess.run(["notify-send", "-a", "osd", "-h", "string:x-canonical-private-synchronous:osd", "-h", "int:transient:1",
+                        "-t", "1500", "Clipboard history is empty"])
+        return
+    rows = [" ".join(t[:300].split()) for t in items] + ["Clear history"]
+    r = subprocess.run(["rofi", "-dmenu", "-i", "-p", "Clipboard", "-format", "i",
+                        "-theme-str", "window { width: 760px; }"],
+                       input="\n".join(rows), capture_output=True, text=True)
+    choice = r.stdout.strip()
+    if r.returncode or not choice.isdigit():
+        return
+    if int(choice) == len(items):
+        save([])
+    else:
+        subprocess.run(["wl-copy"], input=items[int(choice)], text=True)
+
+
+commands = {"store": store, "pick": pick, "clear": lambda: save([])}
+if len(sys.argv) != 2 or sys.argv[1] not in commands:
+    sys.exit(__doc__)
+commands[sys.argv[1]]()

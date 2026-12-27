@@ -1,0 +1,6 @@
+/* The look is Omarchy's, unmodified (MIT, https://github.com/basecamp/omarchy).
+   Below: only the modules added here. */
+@import "omarchy/style.css";
+
+#memory { min-width: 12px; margin: 0 7.5px; }
+#custom-vpn { margin-right: 18px; }

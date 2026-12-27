@@ -1,0 +1,24 @@
+#!/bin/sh
+# volume up|down|mute|mic: change it on the default device, then show it.
+out=@DEFAULT_AUDIO_SINK@ in=@DEFAULT_AUDIO_SOURCE@
+osd() { notify-send -a osd -h string:x-canonical-private-synchronous:osd -h int:transient:1 -t 1200 "$@"; }
+
+case $1 in
+    up) wpctl set-volume -l 1.0 $out 5%+ ;;
+    down) wpctl set-volume $out 5%- ;;
+    mute) wpctl set-mute $out toggle ;;
+    mic)
+        wpctl set-mute $in toggle
+        case $(wpctl get-volume $in) in
+            *MUTED*) osd -i microphone-sensitivity-muted "Microphone off" ;;
+            *) osd -i microphone-sensitivity-high "Microphone on" ;;
+        esac
+        exit ;;
+    *) echo "usage: volume up|down|mute|mic" >&2; exit 2 ;;
+esac
+
+state=$(wpctl get-volume $out) # "Volume: 0.45 [MUTED]"
+pct=$(echo "$state" | awk '{printf "%d", $2 * 100 + 0.5}')
+case $state in *MUTED*) osd -i audio-volume-muted "Muted"; exit ;; esac
+if [ "$pct" -lt 34 ]; then icon=low; elif [ "$pct" -lt 67 ]; then icon=medium; else icon=high; fi
+osd -i audio-volume-$icon -h "int:value:$pct" "Volume $pct%"

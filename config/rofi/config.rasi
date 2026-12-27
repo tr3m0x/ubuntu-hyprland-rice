@@ -1,0 +1,19 @@
+configuration {
+    modes: "drun,window,run,filebrowser";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "alacritty";
+    drun-display-format: "{name}";
+    window-format: "{c}   {t}";
+    display-drun: "Apps";
+    display-window: "Windows";
+    display-run: "Run";
+    display-filebrowser: "Files";
+    sidebar-mode: false;
+    /* the mouse: hovering selects, one click opens */
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+@theme "/dev/null"
+@import "omarchy.rasi"

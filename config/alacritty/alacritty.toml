@@ -1,0 +1,175 @@
+
+# ── Window ──────────────────────────────────────────────────────────────────
+[window]
+opacity          = 0.95
+blur             = true
+decorations      = "None"
+decorations_theme_variant = "Dark"
+padding          = { x = 16, y = 12 }
+dynamic_padding  = true
+startup_mode     = "Maximized"
+
+# ── Shell: every Alacritty window gets its own tmux session (tab bar) ────────
+# The session dies when the window closes, like a normal terminal.
+[terminal.shell]
+program = "tmux"
+args    = ["new-session", ";", "set-option", "destroy-unattached", "on"]
+
+# ── Font ────────────────────────────────────────────────────────────────────
+[font]
+size = 12.0
+
+[font.normal]
+family = "JetBrainsMono Nerd Font"
+style  = "Regular"
+
+[font.bold]
+family = "JetBrainsMono Nerd Font"
+style  = "Bold"
+
+[font.italic]
+family = "JetBrainsMono Nerd Font"
+style  = "Italic"
+
+[font.bold_italic]
+family = "JetBrainsMono Nerd Font"
+style  = "Bold Italic"
+
+# ── Scrolling ────────────────────────────────────────────────────────────────
+[scrolling]
+history    = 10000
+multiplier = 3
+
+# ── Cursor ───────────────────────────────────────────────────────────────────
+[cursor]
+style           = { shape = "Block", blinking = "On" }
+blink_interval  = 550
+blink_timeout   = 0
+unfocused_hollow = true
+thickness        = 0.15
+
+# ── Colors — Catppuccin Mocha, pure black background ─────────────────────────────────────────────────
+[colors.primary]
+background = "#000000"
+foreground = "#cdd6f4"
+dim_foreground    = "#7f849c"
+bright_foreground = "#cdd6f4"
+
+[colors.cursor]
+text   = "#000000"
+cursor = "#f5e0dc"
+
+[colors.vi_mode_cursor]
+text   = "#000000"
+cursor = "#b4befe"
+
+[colors.search.matches]
+foreground = "#000000"
+background = "#a6adc8"
+
+[colors.search.focused_match]
+foreground = "#000000"
+background = "#a6e3a1"
+
+[colors.footer_bar]
+background = "#0a0a0a"
+foreground = "#cdd6f4"
+
+[colors.hints.start]
+foreground = "#000000"
+background = "#f9e2af"
+
+[colors.hints.end]
+foreground = "#000000"
+background = "#a6adc8"
+
+[colors.selection]
+text       = "#000000"
+background = "#f5e0dc"
+
+[colors.normal]
+black   = "#45475a"
+red     = "#f38ba8"
+green   = "#a6e3a1"
+yellow  = "#f9e2af"
+blue    = "#89b4fa"
+magenta = "#f5c2e7"
+cyan    = "#94e2d5"
+white   = "#bac2de"
+
+[colors.bright]
+black   = "#585b70"
+red     = "#f38ba8"
+green   = "#a6e3a1"
+yellow  = "#f9e2af"
+blue    = "#89b4fa"
+magenta = "#f5c2e7"
+cyan    = "#94e2d5"
+white   = "#a6adc8"
+
+[colors.dim]
+black   = "#45475a"
+red     = "#f38ba8"
+green   = "#a6e3a1"
+yellow  = "#f9e2af"
+blue    = "#89b4fa"
+magenta = "#f5c2e7"
+cyan    = "#94e2d5"
+white   = "#bac2de"
+
+# ── Bell ─────────────────────────────────────────────────────────────────────
+[bell]
+animation = "EaseOutExpo"
+duration  = 0
+color     = "#f5e0dc"
+
+# ── Selection ────────────────────────────────────────────────────────────────
+[selection]
+save_to_clipboard = true
+
+# ── Keyboard bindings (preserved + extras) ────────────────────────────────────
+[[keyboard.bindings]]
+key   = "Return"
+mods  = "Shift"
+chars = "\u001B\r"
+
+[[keyboard.bindings]]
+key    = "K"
+mods   = "Control|Shift"
+action = "ClearHistory"
+
+[[keyboard.bindings]]
+key    = "Plus"
+mods   = "Control"
+action = "IncreaseFontSize"
+
+[[keyboard.bindings]]
+key    = "Minus"
+mods   = "Control"
+action = "DecreaseFontSize"
+
+[[keyboard.bindings]]
+key    = "Key0"
+mods   = "Control"
+action = "ResetFontSize"
+
+# ── Tabs (sent to tmux, prefix Ctrl+b) ───────────────────────────────────────
+[[keyboard.bindings]]
+key   = "T"
+mods  = "Control|Shift"
+chars = "\u0002c"          # new tab
+
+[[keyboard.bindings]]
+key   = "W"
+mods  = "Control|Shift"
+chars = "\u0002W"          # close tab
+
+[[keyboard.bindings]]
+key   = "Tab"
+mods  = "Control"
+chars = "\u0002n"          # next tab
+
+[[keyboard.bindings]]
+key   = "Tab"
+mods  = "Control|Shift"
+chars = "\u0002p"          # previous tab

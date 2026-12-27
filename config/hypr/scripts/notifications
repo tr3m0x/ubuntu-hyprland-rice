@@ -1,0 +1,19 @@
+#!/bin/bash
+# notifications history   list past ones
+# notifications toggle    do not disturb on/off
+# notifications waybar    the bar's do-not-disturb icon
+silent() { makoctl mode | grep -q do-not-disturb; }
+case $1 in
+    waybar)
+        if silent; then echo '{"text": "󰂛", "tooltip": "Notifications silenced", "class": "active"}'; else echo '{"text": ""}'; fi ;;
+    toggle)
+        makoctl mode -t do-not-disturb >/dev/null
+        if silent; then notify-send -u low "󰂛    Silenced notifications"; else notify-send -u low "󰂚    Enabled notifications"; fi
+        pkill -RTMIN+10 -xu "$(id -u)" waybar ;;
+    history)
+        past=$(makoctl history | awk '
+            /^Notification [0-9]+: / { t = $0; sub(/^[^:]*: /, "", t) }
+            /^  App name: / { sub(/^  App name: /, ""); print $0 "  ·  " t }')
+        if [ -n "$past" ]; then echo "$past" | rofi -dmenu -i -no-show-icons -p Notifications >/dev/null; else notify-send -u low "No past notifications"; fi ;;
+    *) echo "usage: notifications history|toggle|waybar" >&2; exit 2 ;;
+esac

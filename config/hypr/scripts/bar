@@ -1,0 +1,85 @@
+#!/usr/bin/python3
+"""Run Waybar: the full bar on the leftmost screen, a small one on the others.
+
+Waybar follows screens by itself; it is only restarted when a screen needs a
+different bar (the leftmost one changed), or if it stops. The bar itself is
+~/.config/waybar/omarchy, as published by Omarchy; bars.json holds the few
+local changes.
+"""
+import fcntl
+import json
+import os
+import re
+import select
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+CONF = os.path.expanduser("~/.config/waybar")
+RUN = os.environ["XDG_RUNTIME_DIR"]
+HYPR = f"{RUN}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}"
+OUT = f"{RUN}/waybar.json"
+
+
+def wanted():
+    """The bar each connected screen should have."""
+    with open(f"{CONF}/omarchy/config.jsonc") as f:  # JSON with comments, trailing commas
+        text = re.sub(r"^\s*//.*$", "", f.read(), flags=re.M)
+    base = json.loads(re.sub(r",(\s*[}\]])", r"\1", text))
+    with open(f"{CONF}/bars.json") as f:
+        local = json.load(f)
+    for name, value in local["every"].items():
+        old = base.get(name)
+        base[name] = {**old, **value} if isinstance(old, dict) else value
+    out = subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True).stdout
+    screens = sorted(json.loads(out), key=lambda m: (m["x"], m["y"]))
+    result = []
+    for i, m in enumerate(screens):
+        result.append({**base, **(local["side"] if i else {}), "output": m["name"]})
+    return result
+
+
+def main():
+    lock = open(f"{RUN}/waybar.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit("bar: already running")
+    os.set_inheritable(lock.fileno(), False)
+
+    events = socket.socket(socket.AF_UNIX)
+    events.connect(f"{HYPR}/.socket2.sock")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())
+    bar = None
+    try:
+        while True:
+            shown = wanted()
+            with open(OUT, "w") as f:
+                json.dump(shown, f)
+            started = time.monotonic()
+            bar = subprocess.Popen(["waybar", "-c", OUT, "-s", f"{CONF}/style.css"])
+            replace = False
+            while bar.poll() is None and not replace:
+                if not select.select([events], [], [], 1)[0]:
+                    continue
+                data = events.recv(65536)
+                if not data:
+                    return  # Hyprland ended
+                if b"monitoradded" in data or b"monitorremoved" in data:
+                    time.sleep(0.5)  # let the new layout settle
+                    replace = any(b not in shown for b in wanted())
+            if replace:
+                bar.terminate()
+                bar.wait()
+            elif time.monotonic() - started < 3:
+                time.sleep(3)  # broken config: do not spin
+    except (json.JSONDecodeError, OSError):
+        pass  # Hyprland is gone
+    finally:
+        if bar and bar.poll() is None:
+            bar.terminate()
+
+
+main()

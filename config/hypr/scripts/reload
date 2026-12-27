@@ -1,0 +1,8 @@
+#!/bin/sh
+# Read the config again and restart the bar and wallpaper. Windows stay open.
+hyprctl reload >/dev/null
+makoctl reload
+systemctl --user try-restart xdg-desktop-portal-gtk # file dialogs: read the theme again
+"$HOME/.config/hypr/scripts/wallpaper" --restore
+pkill -xu "$(id -u)" waybar
+pgrep -fu "$(id -u)" 'hypr/scripts/bar$' >/dev/null || setsid "$HOME/.config/hypr/scripts/bar" >/dev/null 2>&1 &

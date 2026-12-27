@@ -1,0 +1,59 @@
+{
+  "every": {
+    "modules-center": [
+      "clock",
+      "custom/notification-silencing-indicator"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "tray",
+      "pulseaudio",
+      "cpu",
+      "memory",
+      "battery"
+    ],
+    "custom/omarchy": {
+      "on-click": "~/.config/hypr/scripts/powermenu",
+      "on-click-right": "alacritty",
+      "tooltip-format": "System menu\n\nSuper + Shift + E",
+      "format": "<span size='125%'>\uf31b</span>"
+    },
+    "clock": {
+      "on-click-right": "~/.config/hypr/scripts/notifications history"
+    },
+    "custom/notification-silencing-indicator": {
+      "exec": "~/.config/hypr/scripts/notifications waybar",
+      "interval": "once",
+      "on-click": "~/.config/hypr/scripts/notifications toggle"
+    },
+    "custom/vpn": {
+      "exec": "~/.local/bin/panel-tun",
+      "exec-if": "ip -o link show up | grep -q ': tun'",
+      "interval": 2,
+      "on-click": "~/.local/bin/panel-tun copy",
+      "tooltip-format": "VPN address. Click to copy"
+    },
+    "pulseaudio": {
+      "on-click": "pavucontrol",
+      "on-click-right": "~/.config/hypr/scripts/volume mute"
+    },
+    "cpu": {
+      "format": "\udb80\udf5b {usage}%",
+      "on-click": "alacritty --class dashboard -o window.startup_mode=Windowed -e btop"
+    },
+    "memory": {
+      "interval": 5,
+      "format": "\udb81\ude1a {percentage}%",
+      "on-click": "alacritty --class dashboard -o window.startup_mode=Windowed -e btop"
+    },
+    "battery": {
+      "on-click": "",
+      "on-click-right": ""
+    }
+  },
+  "side": {
+    "modules-right": [
+      "battery"
+    ]
+  }
+}

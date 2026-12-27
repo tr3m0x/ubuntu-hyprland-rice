@@ -1,0 +1,10 @@
+#!/bin/sh
+# Searchable list of every shortcut, read from the live config.
+hyprctl -j binds | jq -r '
+    def mod($bit; $name): if (.modmask / $bit | floor) % 2 == 1 then [$name] else [] end;
+    .[] | select(.submap == "" and .has_description)
+    | (mod(64; "Super") + mod(4; "Ctrl") + mod(8; "Alt") + mod(1; "Shift")
+       + [if .keycode > 0 then ((.keycode - 9) % 10 | tostring) else .key end] | join(" + "))
+      + "\t" + .description' | awk -F'\t' '{ printf "%-32s %s\n", $1, $2 }' |
+    rofi -dmenu -i -no-show-icons -p "Shortcuts" \
+        -theme-str 'window { width: 900px; } listview { lines: 14; } * { font: "JetBrainsMono Nerd Font 11"; }' >/dev/null
