@@ -1,0 +1,23 @@
+#!/bin/sh
+# switch l|r|u|d   focus the window on that side
+# switch pick      choose a window from a list
+# If a window is fullscreen, the new one takes its place, fullscreen too.
+go() {
+    if [ "$(hyprctl -j activewindow | jq '.fullscreen // 0')" = 0 ]; then
+        hyprctl dispatch "$@" >/dev/null
+    else
+        # only for this one switch: otherwise fullscreen windows keep the focus
+        hyprctl --batch "keyword misc:on_focus_under_fullscreen 1 ; keyword binds:movefocus_cycles_fullscreen true ; dispatch $* ; keyword binds:movefocus_cycles_fullscreen false ; keyword misc:on_focus_under_fullscreen 0" >/dev/null
+    fi
+}
+case $1 in
+    l|r|u|d) go movefocus "$1" ;;
+    pick)
+        shift
+        list=$(hyprctl -j clients | jq -c '[.[] | select(.mapped and .workspace.id > 0)] | sort_by(.focusHistoryID)')
+        i=$(echo "$list" | jq -r '.[] | "\(.workspace.name)  \(.title | gsub("[\\n\\r]"; " "))\u0001\(.class)"' |
+            awk -F'\001' '{ printf "%s%cicon%c%s\n", $1, 0, 31, tolower($2) }' |
+            rofi -dmenu -i -p Windows -format i -show-icons "$@")
+        [ "${i:--1}" -ge 0 ] && go focuswindow "address:$(echo "$list" | jq -r ".[$i].address")" ;;
+    *) echo "usage: switch l|r|u|d|pick" >&2; exit 2 ;;
+esac

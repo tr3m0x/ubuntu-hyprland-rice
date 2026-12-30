@@ -2,6 +2,7 @@
   "every": {
     "modules-center": [
       "clock",
+      "hyprland/submap",
       "custom/notification-silencing-indicator"
     ],
     "modules-right": [
@@ -20,6 +21,10 @@
     },
     "clock": {
       "on-click-right": "~/.config/hypr/scripts/notifications history"
+    },
+    "hyprland/submap": {
+      "format": "RESIZE  arrows or ZQSD, Esc to finish",
+      "tooltip": false
     },
     "custom/notification-silencing-indicator": {
       "exec": "~/.config/hypr/scripts/notifications waybar",
