@@ -89,7 +89,7 @@
 | `Super+Shift+9` | Window to workspace 9 |
 | `Super+0` | Workspace 10 |
 | `Super+Shift+0` | Window to workspace 10 |
-| `Super+Shift+c` | Reload the config |
+| `Super+Shift+c` | Refresh rate or reload the config |
 | `Super+Shift+r` | Restart bar and wallpaper |
 
 In resize mode (`Super+R`): arrows or `ZQSD`, then `Enter` or `Esc`.
