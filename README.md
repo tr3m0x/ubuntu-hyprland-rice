@@ -14,6 +14,8 @@ in its Vantablack theme.
 | Bar | Waybar | `config/waybar/` |
 | Notifications | Mako | `config/mako/` |
 | Menus | Rofi | `config/rofi/omarchy.rasi` |
+| Wi-Fi menu | [networkmanager-dmenu](https://github.com/firecat53/networkmanager-dmenu) | `config/networkmanager-dmenu/config.ini` |
+| Bluetooth menu | [rofi-bluetooth](https://github.com/nickclyde/rofi-bluetooth) | `config/waybar/bars.json` |
 | Lock, idle | hyprlock, hypridle | `config/hypr/` |
 | Screenshots | grim, slurp, swappy | `config/hypr/scripts/screenshot` |
 | Terminal | Alacritty, tmux, Starship, fastfetch | `config/{alacritty,tmux,starship,zsh,fastfetch}/` |
@@ -99,3 +101,5 @@ In `~/.config/hypr/scripts/` unless noted.
 
 Wallpaper: [wallhaven 9oelqx](https://wallhaven.cc/w/9oelqx), art from the game Phantom Blade Zero;
 it belongs to its owners. Bar, notifications and menu look: Omarchy (MIT).
+Wi-Fi menu: networkmanager-dmenu (MIT). Bluetooth menu: rofi-bluetooth (GPL-3.0, one
+change noted in the file). Their licences are in `docs/licenses/`.

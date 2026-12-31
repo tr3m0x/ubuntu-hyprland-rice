@@ -26,9 +26,9 @@ xrdb -merge "$HOME/.Xresources"
 # X11 apps treat the laptop screen as the main one
 xrandr --output "$(xrandr | awk '/^eDP[^ ]* connected/ {print $1; exit}')" --primary 2>/dev/null
 
-# Login programs (Bluetooth, password prompts, Netskope...).
-# Not flameshot or pasystray: grim and the bar do that. nm-applet needs a flag for this tray.
+# Login programs (Bluetooth pairing, password prompts, Netskope...).
+# Not flameshot or pasystray: grim and the bar do that.
+# Not nm-applet: it always adds a second Wi-Fi icon, and the bar's Wi-Fi menu asks for passwords.
 dex --dry-run --autostart --environment Hyprland | sed -n 's/^Executing command: //p' |
     grep -vE '^(flameshot|pasystray|nm-applet)( |$)' |
     while read -r cmd; do setsid sh -c "exec $cmd" >/dev/null 2>&1 & done
-nm-applet --indicator &

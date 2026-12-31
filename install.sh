@@ -11,6 +11,7 @@ set -euo pipefail
 PACKAGES=(hyprland waybar mako-notifier rofi hyprlock hypridle swaybg grim slurp swappy wl-clipboard
     xdg-desktop-portal-hyprland hyprland-qtutils xwayland x11-xserver-utils dex jq libnotify-bin
     alacritty tmux starship btop fastfetch playerctl wireplumber pavucontrol blueman network-manager-gnome
+    bluez python3-gi gir1.2-nm-1.0
     lxpolkit thunar qt6ct papirus-icon-theme bibata-cursor-theme fonts-inter)
 GTK_VERSION=v6.5
 GTK_SHA256=a81780fadfc432be0fc3d89c4ebb41aa28e4f032d42c36f9789c57dd10cfa41c
@@ -142,6 +143,13 @@ gset cursor-size 30
 gset font-name 'Inter 10'
 gset monospace-font-name 'JetBrainsMono Nerd Font 10'
 gset color-scheme prefer-dark
+# The bar has its own Bluetooth icon. Blueman stays for its pairing prompts, without a tray icon.
+plugins=$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)
+case $plugins in
+    "" | *"'!StatusIcon'"*) ;;
+    "@as []" | "[]") gsettings set org.blueman.general plugin-list "['!StatusIcon']" ;;
+    *) gsettings set org.blueman.general plugin-list "${plugins%]}, '!StatusIcon']" ;;
+esac
 btop=$HOME/.config/btop/btop.conf
 if [ -f "$btop" ] && ! pgrep -xu "$(id -u)" btop >/dev/null; then
     sed -i 's/^color_theme = .*/color_theme = "vantablack"/' "$btop"

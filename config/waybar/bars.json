@@ -8,6 +8,8 @@
     "modules-right": [
       "custom/vpn",
       "tray",
+      "bluetooth",
+      "network",
       "pulseaudio",
       "cpu",
       "memory",
@@ -54,6 +56,33 @@
     "battery": {
       "on-click": "",
       "on-click-right": ""
+    },
+    "bluetooth": {
+      "format": "\udb80\udcaf",
+      "format-on": "\udb80\udcaf",
+      "format-connected": "\udb80\udcb1",
+      "format-off": "\udb80\udcb2",
+      "format-disabled": "\udb80\udcb2",
+      "tooltip-format": "Bluetooth: nothing connected",
+      "tooltip-format-connected": "{device_enumerate}",
+      "tooltip-format-enumerate-connected": "{device_alias}",
+      "tooltip-format-off": "Bluetooth is off",
+      "tooltip-format-disabled": "Bluetooth is off",
+      "on-click": "~/.config/hypr/scripts/rofi-bluetooth -i -no-show-icons -theme-str window{width:420px;}inputbar{children:[prompt,entry];spacing:12px;}listview{lines:9;}",
+      "on-click-right": "blueman-manager"
+    },
+    "network": {
+      "interface": "wl*",
+      "format": "\udb81\udda9",
+      "format-wifi": "\udb81\udda9",
+      "format-ethernet": "\udb81\udda9",
+      "format-disconnected": "\udb81\uddaa",
+      "format-disabled": "\udb81\uddaa",
+      "tooltip-format-wifi": "{essid}  {signalStrength}%",
+      "tooltip-format-disconnected": "Wi-Fi is not connected",
+      "tooltip-format-disabled": "Wi-Fi is off",
+      "on-click": "~/.config/hypr/scripts/networkmanager_dmenu",
+      "on-click-right": "nm-connection-editor"
     }
   },
   "side": {
