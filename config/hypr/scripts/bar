@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 """Run Waybar: the full bar on the leftmost screen, a small one on the others.
 
-Waybar follows screens by itself; it is only restarted when a screen needs a
-different bar (the leftmost one changed), or if it stops. The bar itself is
+Waybar is restarted when a screen comes or goes, because it then stops marking the
+active workspace (0.15), or if it stops. The bar itself is
 ~/.config/waybar/omarchy, as published by Omarchy; bars.json holds the few
 local changes. Optional, for this machine only: local.json adds modules ("add-right"
 lists the ones to put first on the right) and local.css replaces style.css, which
@@ -77,7 +77,9 @@ def main():
                     return  # Hyprland ended
                 if b"monitoradded" in data or b"monitorremoved" in data:
                     time.sleep(0.5)  # let the new layout settle
-                    replace = any(b not in shown for b in wanted())
+                    while select.select([events], [], [], 0)[0] and events.recv(65536):
+                        pass  # one change sends several events
+                    replace = True
             if replace:
                 bar.terminate()
                 bar.wait()
