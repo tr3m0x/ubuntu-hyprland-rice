@@ -144,12 +144,15 @@ gset font-name 'Inter 10'
 gset monospace-font-name 'JetBrainsMono Nerd Font 10'
 gset color-scheme prefer-dark
 # The bar has its own Bluetooth icon. Blueman stays for its pairing prompts, without a tray icon.
-plugins=$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)
-case $plugins in
-    "" | *"'!StatusIcon'"*) ;;
-    "@as []" | "[]") gsettings set org.blueman.general plugin-list "['!StatusIcon']" ;;
-    *) gsettings set org.blueman.general plugin-list "${plugins%]}, '!StatusIcon']" ;;
-esac
+# ShowConnected has to go as well: it loads the icon again at every login.
+for plugin in StatusIcon ShowConnected; do
+    plugins=$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)
+    case $plugins in
+        "" | *"'!$plugin'"*) ;;
+        "@as []" | "[]") gsettings set org.blueman.general plugin-list "['!$plugin']" ;;
+        *) gsettings set org.blueman.general plugin-list "${plugins%]}, '!$plugin']" ;;
+    esac
+done
 btop=$HOME/.config/btop/btop.conf
 if [ -f "$btop" ] && ! pgrep -xu "$(id -u)" btop >/dev/null; then
     sed -i 's/^color_theme = .*/color_theme = "vantablack"/' "$btop"
