@@ -1,5 +1,7 @@
 #!/usr/bin/python3
-"""Run Waybar: the full bar on the leftmost screen, a small one on the others.
+"""Run Waybar: the full bar on the main screen, a small one on the others.
+
+The main screen is the leftmost one that is not the laptop's own, if there is one.
 
 Waybar is restarted when a screen comes or goes, because it then stops marking the
 active workspace (0.15), or if it stops. The bar itself is
@@ -41,7 +43,7 @@ def wanted():
         base["modules-right"] = extra.pop("add-right", []) + base["modules-right"]
         base.update(extra)
     out = subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True).stdout
-    screens = sorted(json.loads(out), key=lambda m: (m["x"], m["y"]))
+    screens = sorted(json.loads(out), key=lambda m: (m["name"].startswith("eDP"), m["x"], m["y"]))
     result = []
     for i, m in enumerate(screens):
         result.append({**base, **(local["side"] if i else {}), "output": m["name"]})
