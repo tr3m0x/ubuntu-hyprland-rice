@@ -61,7 +61,7 @@
 | `Super+Ctrl+Shift+d` | Workspace to right screen |
 | `Super+h` | Next window opens beside |
 | `Super+Shift+v` | Next window opens below |
-| `Super+t` | Tiles again or flip the split |
+| `Super+t` | Tile the window or flip the split |
 | `Super+w` | Tabs |
 | `Super+f` | Fullscreen |
 | `Super+Shift+space` | Float or tile |

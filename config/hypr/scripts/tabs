@@ -1,13 +1,14 @@
 #!/bin/bash
 # Tabs for the workspace in use.
 #   tabs on    every tiled window becomes a tab
-#   tabs off   back to tiles; if there are no tabs, flip the split
+#   tabs off   tile a floating window; turn tabs back into tiles; otherwise flip the split
 active=$(hyprctl -j activewindow)
 me=$(jq -r '.address // empty' <<<"$active")
 grouped=$(jq '.grouped // [] | length' <<<"$active")
 
 if [ "$1" = off ]; then
-    if [ "$grouped" -gt 0 ]; then hyprctl dispatch togglegroup; else hyprctl dispatch layoutmsg togglesplit; fi >/dev/null
+    if [ "$(jq .floating <<<"$active")" = true ]; then hyprctl dispatch settiled
+    elif [ "$grouped" -gt 0 ]; then hyprctl dispatch togglegroup; else hyprctl dispatch layoutmsg togglesplit; fi >/dev/null
     exit
 fi
 [ -n "$me" ] && [ "$(jq .floating <<<"$active")" = false ] || exit 0
