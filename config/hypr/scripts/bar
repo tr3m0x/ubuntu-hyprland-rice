@@ -4,7 +4,9 @@
 Waybar follows screens by itself; it is only restarted when a screen needs a
 different bar (the leftmost one changed), or if it stops. The bar itself is
 ~/.config/waybar/omarchy, as published by Omarchy; bars.json holds the few
-local changes.
+local changes. Optional, for this machine only: local.json adds modules ("add-right"
+lists the ones to put first on the right) and local.css replaces style.css, which
+it can import.
 """
 import fcntl
 import json
@@ -33,6 +35,11 @@ def wanted():
     for name, value in local["every"].items():
         old = base.get(name)
         base[name] = {**old, **value} if isinstance(old, dict) else value
+    if os.path.exists(f"{CONF}/local.json"):
+        with open(f"{CONF}/local.json") as f:
+            extra = json.load(f)
+        base["modules-right"] = extra.pop("add-right", []) + base["modules-right"]
+        base.update(extra)
     out = subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True).stdout
     screens = sorted(json.loads(out), key=lambda m: (m["x"], m["y"]))
     result = []
@@ -58,8 +65,9 @@ def main():
             shown = wanted()
             with open(OUT, "w") as f:
                 json.dump(shown, f)
+            style = f"{CONF}/local.css" if os.path.exists(f"{CONF}/local.css") else f"{CONF}/style.css"
             started = time.monotonic()
-            bar = subprocess.Popen(["waybar", "-c", OUT, "-s", f"{CONF}/style.css"])
+            bar = subprocess.Popen(["waybar", "-c", OUT, "-s", style])
             replace = False
             while bar.poll() is None and not replace:
                 if not select.select([events], [], [], 1)[0]:
