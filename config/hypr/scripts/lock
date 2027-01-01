@@ -1,7 +1,21 @@
-#!/bin/sh
+#!/bin/bash
 # Lock with hyprlock, on the lock screen picture if there is one, else the wallpaper.
-pidof -q hyprlock && exit
+# Hyprlock can crash when the laptop wakes up. The screen then stays locked behind
+# Hyprland's "Oopsie" page, so start it again until the password has been given.
+exec 9> "$XDG_RUNTIME_DIR/lock.$HYPRLAND_INSTANCE_SIGNATURE"
+flock -n 9 || exit 0 # already locked
 img=$(head -qn1 "$HOME/.config/hypr/lock-wallpaper" "$HOME/.config/hypr/wallpaper" 2>/dev/null | head -n1)
 # shellcheck disable=SC2016
 printf '$wall = %s\n' "$img" > "$HOME/.cache/hyprlock-wall.conf"
-exec hyprlock
+log=${XDG_STATE_HOME:-$HOME/.local/state}/hyprlock
+
+locked() { [ "$(hyprctl -j locked | jq -r .locked 2>/dev/null)" = true ]; }
+for try in {1..30}; do
+    hyprlock > "$log.log" 2>&1 9>&-
+    code=$?
+    sleep 0.3
+    # a normal unlock: done. Never locked at all: try a few times only.
+    locked || { [ $code -ne 0 ] && [ "$try" -lt 4 ]; } || exit 0
+    { echo "== $(date '+%F %T') stopped with code $code, starting it again"; tail -n 25 "$log.log"; } >> "$log-crashes.log"
+    sleep 0.7
+done
