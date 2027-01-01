@@ -10,7 +10,7 @@ set -euo pipefail
 
 PACKAGES=(hyprland waybar mako-notifier rofi hyprlock hypridle swaybg grim slurp swappy wl-clipboard
     xdg-desktop-portal-hyprland hyprland-qtutils xwayland x11-xserver-utils dex jq libnotify-bin
-    alacritty tmux starship btop fastfetch playerctl wireplumber pavucontrol blueman network-manager-gnome
+    alacritty tmux starship btop fastfetch playerctl wireplumber pavucontrol blueman network-manager-gnome nwg-displays
     bluez python3-gi gir1.2-nm-1.0
     lxpolkit thunar qt6ct papirus-icon-theme bibata-cursor-theme fonts-inter)
 GTK_VERSION=v6.5
@@ -106,16 +106,19 @@ fi
 hypr=$HOME/.config/hypr/conf.d/machine.conf
 if [ ! -e "$hypr" ]; then
     mkdir -p "$(dirname "$hypr")"
+    touch "$HOME/.config/hypr/"{monitors,workspaces}.conf
     {
         echo "# This machine only. install.sh never changes this file again."
-        echo "# name, mode, position, scale. Other screens on the left, laptop on the right."
+        echo "# Positions, rates, on and off: saved by the Display menu (Super+Shift+C) in these two files."
+        echo "source = ~/.config/hypr/monitors.conf"
+        echo "source = ~/.config/hypr/workspaces.conf"
         x=0 ws=1
         # the kernel's names for connected screens are the ones Hyprland uses
         for d in $(grep -l '^connected' /sys/class/drm/card*-*/status 2>/dev/null | grep -v eDP) \
             $(grep -l '^connected' /sys/class/drm/card*-eDP*/status 2>/dev/null); do
             d=${d%/status} name=${d##*/card}
             name=${name#*-}
-            echo "monitor = $name, preferred, ${x}x0, 1"
+            echo "monitor = $name, preferred, ${x}x0, 1" >> "$HOME/.config/hypr/monitors.conf"
             echo "workspace = $ws, monitor:$name, default:true"
             width=$(head -n1 "$d/modes")
             x=$((x + ${width%%x*})) ws=$((ws + 1))

@@ -71,7 +71,7 @@ In `~/.config/hypr/scripts/` unless noted.
 |---|---|
 | `session` | starts everything once, at login |
 | `bar` | full bar on the external screen (or the only one), a small one elsewhere |
-| `display` | choose the refresh rate; goes back unless confirmed (`Super+Shift+C`) |
+| `display` | refresh rates, and [nwg-displays](https://github.com/nwg-piotr/nwg-displays) for positions, on and off; goes back unless confirmed (`Super+Shift+C`) |
 | `reload` | config, bar and wallpaper again (`Super+Shift+R`) |
 | `powermenu`, `notifications`, `clipboard`, `keys` | menus |
 | `volume`, `brightness` | change it and show the level |

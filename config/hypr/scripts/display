@@ -1,8 +1,8 @@
 #!/bin/bash
-# Choose a screen's refresh rate. It must be confirmed within 15 seconds, or the
+# The Display menu: refresh rates, and nwg-displays for positions, on and off. A rate must be confirmed within 15 seconds, or the
 # old one comes back: a screen that turned black fixes itself.
-# The choice is saved in conf.d/machine.conf.
-conf=${DISPLAY_CONF:-$HOME/.config/hypr/conf.d/machine.conf}
+# Both save to monitors.conf.
+conf=${DISPLAY_CONF:-$HOME/.config/hypr/monitors.conf}
 menu() { rofi -dmenu -i -no-show-icons -format i "$@"; }
 
 screens=$(hyprctl -j monitors)
@@ -18,9 +18,10 @@ here=$(jq -r '.[] | select(.focused).name' <<<"$screens")
 now=$(awk -F'\t' -v s="$here" '$1 == s && $6 { print NR - 1; exit }' <<<"$rows")
 pick=$({ awk -F'\t' '{ n = ($1 ~ /^eDP/) ? "Laptop" : $1; sub(/-A-[0-9]+$/, "", n)
              printf "󰍹  %-8s %3d Hz%s\n", n, $3 + 0.5, $6 ? "   in use" : "" }' <<<"$rows"
-         echo "󰑓  Reload the config"; } |
-    menu -p Display -selected-row "${now:-0}" -theme-str 'window { width: 420px; } entry { placeholder: "Refresh rate…"; } listview { lines: 11; }')
+         echo "󰍺  Positions, on and off"; echo "󰑓  Reload the config"; } |
+    menu -p Display -selected-row "${now:-0}" -theme-str 'window { width: 420px; } entry { placeholder: "Display…"; } listview { lines: 12; }')
 [ "${pick:--1}" -ge 0 ] || exit 0
+[ "$pick" != "$(wc -l <<<"$rows")" ] || exec nwg-displays
 row=$(sed -n "$((pick + 1))p" <<<"$rows")
 [ -n "$row" ] || { hyprctl reload >/dev/null; notify-send -u low "󰑓    Config reloaded"; exit 0; }
 IFS=$'\t' read -r name size rate pos scale used <<<"$row"
@@ -44,7 +45,7 @@ mkdir -p "$(dirname "$conf")"
 [ ! -e "$conf" ] || cp -p "$conf" "$conf.bak"
 if grep -qE "^ *monitor *= *$name *," "$conf" 2>/dev/null; then
     # only the mode changes; position and scale stay as written
-    sed -i -E "s/^( *monitor *= *$name *, *)[^,]*/\1$size@$rate/" "$conf"
+    sed -i -E "/, *(disable|transform)/! s/^( *monitor *= *$name *, *)[^,]*/\1$size@$rate/" "$conf"
 else
     echo "monitor = $name, $size@$rate, $pos, $scale" >> "$conf"
 fi
